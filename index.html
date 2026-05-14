@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đếm cừu ngủ ngon 🐑</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      overflow: hidden;
+      font-family: "Comic Sans MS", "Segoe UI", cursive, sans-serif;
+      color: #5d4b73;
+      background: linear-gradient(180deg, #1f2b6c 0%, #7d75c8 55%, #ffd3e8 100%);
+    }
+
+    button { font-family: inherit; border: none; cursor: pointer; }
+
+    .app {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .night-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 25%, rgba(85, 73, 160, 0), rgba(6, 10, 38, .88));
+      opacity: 0;
+      z-index: 2;
+      pointer-events: none;
+      transition: opacity .8s ease;
+    }
+
+    .meteor-layer {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .meteor {
+      position: absolute;
+      width: 120px;
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.95), #fff6a8);
+      filter: drop-shadow(0 0 8px rgba(255,255,255,.8));
+      transform: rotate(-28deg);
+      animation: meteorFall 1.35s linear forwards;
+    }
+
+    .meteor::after {
+      content: "";
+      position: absolute;
+      right: -5px;
+      top: 50%;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      transform: translateY(-50%);
+      background: #fff8b8;
+      box-shadow: 0 0 16px #fff;
+    }
+
+    @keyframes meteorFall {
+      from { opacity: 0; translate: 0 0; }
+      10% { opacity: 1; }
+      to { opacity: 0; translate: -420px 260px; }
+    }
+
+    .stars {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background-image:
+        radial-gradient(circle at 10% 20%, #fff 0 2px, transparent 3px),
+        radial-gradient(circle at 25% 12%, #fff9b8 0 2px, transparent 3px),
+        radial-gradient(circle at 42% 22%, #fff 0 1.5px, transparent 3px),
+        radial-gradient(circle at 62% 14%, #fff9b8 0 2px, transparent 3px),
+        radial-gradient(circle at 80% 25%, #fff 0 2px, transparent 3px),
+        radial-gradient(circle at 92% 12%, #fff 0 1.5px, transparent 3px),
+        radial-gradient(circle at 15% 44%, #fff 0 1.2px, transparent 3px),
+        radial-gradient(circle at 33% 37%, #fff9b8 0 1.4px, transparent 3px),
+        radial-gradient(circle at 72% 42%, #fff 0 1.3px, transparent 3px),
+        radial-gradient(circle at 88% 50%, #fff9b8 0 1.5px, transparent 3px);
+      opacity: .62;
+      animation: twinkle 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      from { opacity: .55; transform: scale(1); }
+      to { opacity: 1; transform: scale(1.015); }
+    }
+
+    .sleepy-level {
+      position: absolute;
+      left: 50%;
+      top: 172px;
+      transform: translateX(-50%);
+      z-index: 25;
+      width: min(420px, calc(100vw - 34px));
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.68);
+      border: 4px solid rgba(255,255,255,.72);
+      text-align: center;
+      color: #6a5b84;
+      font-weight: 900;
+      box-shadow: 0 12px 28px rgba(45, 32, 94, .12);
+      transition: .35s ease;
+    }
+
+    .moon {
+      position: absolute;
+      right: min(8vw, 90px);
+      top: min(8vh, 70px);
+      width: clamp(86px, 12vw, 150px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #fff6b7;
+      box-shadow: 0 0 38px rgba(255, 246, 183, .75);
+    }
+
+    .moon::after {
+      content: "";
+      position: absolute;
+      right: -10px;
+      top: 8px;
+      width: 90%;
+      height: 90%;
+      border-radius: 50%;
+      background: #5f59aa;
+    }
+
+    .cloud {
+      position: absolute;
+      width: 190px;
+      height: 78px;
+      background: rgba(255,255,255,.72);
+      border-radius: 999px;
+      filter: blur(.1px);
+      animation: cloudMove 24s linear infinite;
+    }
+
+    .cloud::before, .cloud::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      background: inherit;
+    }
+
+    .cloud::before { width: 88px; height: 88px; left: 32px; top: -38px; }
+    .cloud::after { width: 100px; height: 100px; right: 30px; top: -46px; }
+    .cloud.one { left: -220px; top: 20%; animation-duration: 34s; }
+    .cloud.two { left: -300px; top: 34%; transform: scale(.7); animation-duration: 42s; animation-delay: -14s; }
+    .cloud.three { left: -260px; top: 12%; transform: scale(.55); animation-duration: 30s; animation-delay: -7s; }
+
+    @keyframes cloudMove { to { translate: calc(100vw + 360px) 0; } }
+
+    .hud {
+      position: absolute;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(920px, calc(100vw - 28px));
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 14px;
+      z-index: 20;
+    }
+
+    .panel {
+      border: 5px solid rgba(255,255,255,.7);
+      background: rgba(255,255,255,.78);
+      border-radius: 28px;
+      padding: 14px 18px;
+      box-shadow: 0 18px 35px rgba(36, 25, 84, .18);
+      backdrop-filter: blur(8px);
+    }
+
+    .title h1 {
+      color: #ff7cbd;
+      font-size: clamp(22px, 3.2vw, 38px);
+      text-shadow: 2px 2px 0 #fff;
+      line-height: 1.1;
+    }
+
+    .title p {
+      margin-top: 4px;
+      font-size: 15px;
+      color: #6d5b82;
+    }
+
+    .counter {
+      text-align: center;
+      min-width: 160px;
+    }
+
+    .number {
+      font-size: clamp(44px, 8vw, 74px);
+      color: #6f63c7;
+      line-height: .9;
+      font-weight: 900;
+      text-shadow: 3px 3px 0 #fff;
+    }
+
+    .counter span {
+      display: block;
+      margin-top: 6px;
+      color: #8a78a5;
+      font-weight: 700;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .cute-btn {
+      padding: 12px 17px;
+      border-radius: 999px;
+      color: white;
+      background: linear-gradient(135deg, #ff7cbd, #ffa7d5);
+      box-shadow: 0 7px 0 #d95498, 0 12px 24px rgba(255, 124, 189, .28);
+      font-size: 15px;
+      font-weight: 800;
+      transition: .2s ease;
+    }
+
+    .cute-btn:hover { transform: translateY(-3px) scale(1.03); }
+    .cute-btn.secondary { background: linear-gradient(135deg, #83dfff, #9aa8ff); box-shadow: 0 7px 0 #5d83d9; }
+    .cute-btn.sleepy { background: linear-gradient(135deg, #a78bfa, #f0abfc); box-shadow: 0 7px 0 #7c5bd6; }
+
+    .world {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    .ground {
+      position: absolute;
+      left: -5%;
+      right: -5%;
+      bottom: -8vh;
+      height: 34vh;
+      border-radius: 50% 50% 0 0;
+      background: linear-gradient(180deg, #b8efb0, #7ad186);
+      box-shadow: inset 0 20px 0 rgba(255,255,255,.22);
+      z-index: 4;
+    }
+
+    .flowers {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 12vh;
+      height: 90px;
+      z-index: 5;
+      background-image:
+        radial-gradient(circle at 8% 60%, #ff8fc7 0 7px, transparent 8px),
+        radial-gradient(circle at 18% 42%, #fff36d 0 6px, transparent 7px),
+        radial-gradient(circle at 34% 72%, #ff8fc7 0 7px, transparent 8px),
+        radial-gradient(circle at 51% 50%, #fff36d 0 6px, transparent 7px),
+        radial-gradient(circle at 70% 64%, #ff8fc7 0 7px, transparent 8px),
+        radial-gradient(circle at 88% 46%, #fff36d 0 6px, transparent 7px);
+      opacity: .9;
+    }
+
+    .fence {
+      position: absolute;
+      left: 50%;
+      bottom: 20vh;
+      transform: translateX(-50%);
+      width: min(360px, 48vw);
+      height: 130px;
+      z-index: 8;
+    }
+
+    .rail {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 22px;
+      border-radius: 999px;
+      background: #fff0c8;
+      border: 4px solid #d7a96b;
+    }
+
+    .rail.top { top: 40px; }
+    .rail.bottom { top: 82px; }
+
+    .post {
+      position: absolute;
+      bottom: 0;
+      width: 34px;
+      height: 130px;
+      border-radius: 18px 18px 8px 8px;
+      background: #fff0c8;
+      border: 4px solid #d7a96b;
+    }
+
+    .post.left { left: 28px; }
+    .post.mid { left: 50%; transform: translateX(-50%); }
+    .post.right { right: 28px; }
+
+    .sheep {
+      position: absolute;
+      left: -180px;
+      bottom: 22vh;
+      width: 150px;
+      height: 120px;
+      z-index: 12;
+      transform-origin: center bottom;
+      animation: jumpSheep 2.7s cubic-bezier(.45, .02, .32, 1) forwards;
+    }
+
+    @keyframes jumpSheep {
+      0% { left: -180px; bottom: 21vh; transform: rotate(-2deg) scale(.9); }
+      30% { left: 25vw; bottom: 21vh; transform: rotate(2deg) scale(1); }
+      52% { left: 48vw; bottom: 44vh; transform: rotate(-7deg) scale(1.06); }
+      72% { left: 63vw; bottom: 22vh; transform: rotate(5deg) scale(1); }
+      100% { left: calc(100vw + 190px); bottom: 21vh; transform: rotate(0) scale(.92); }
+    }
+
+    .sheep-art {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 18px 14px rgba(64, 44, 96, .25));
+      animation: sheepBounce .72s ease-in-out infinite alternate;
+    }
+
+    .sheep-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+
+    .sheep-fallback {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      font-size: 92px;
+      filter: drop-shadow(0 10px 8px rgba(64, 44, 96, .18));
+    }
+
+    @keyframes sheepBounce {
+      from { transform: translateY(0) scale(1) rotate(-3deg); }
+      to { transform: translateY(-8px) scale(1.08, .96) rotate(3deg); }
+    }
+
+    .sheep:hover .sheep-art {
+      transform: scale(1.18) rotate(5deg);
+    }
+
+    .sheep-name {
+      position: absolute;
+      left: 50%;
+      top: -22px;
+      transform: translateX(-50%);
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.9);
+      color: #ff7cbd;
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+      border: 2px solid #ffd6ea;
+      box-shadow: 0 8px 16px rgba(65, 45, 95, .12);
+    }
+
+    .pop-heart {
+      position: absolute;
+      z-index: 30;
+      pointer-events: none;
+      font-size: 24px;
+      animation: heartPop 1s ease-out forwards;
+    }
+
+    @keyframes heartPop {
+      from { opacity: 0; transform: translateY(12px) scale(.5) rotate(-10deg); }
+      20% { opacity: 1; }
+      to { opacity: 0; transform: translateY(-75px) scale(1.35) rotate(15deg); }
+    }
+
+    .bubble {
+      position: absolute;
+      z-index: 18;
+      pointer-events: none;
+      color: #fff;
+      font-weight: 900;
+      font-size: 30px;
+      text-shadow: 0 4px 12px rgba(50, 36, 94, .28);
+      animation: bubbleUp 1.2s ease-out forwards;
+    }
+
+    @keyframes bubbleUp {
+      from { opacity: 0; transform: translateY(20px) scale(.7); }
+      20% { opacity: 1; }
+      to { opacity: 0; transform: translateY(-80px) scale(1.3); }
+    }
+
+    .dream-note {
+      position: absolute;
+      left: 50%;
+      top: 210px;
+      transform: translateX(-50%);
+      z-index: 19;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      width: min(760px, calc(100vw - 30px));
+      pointer-events: none;
+    }
+
+    .dream-pill {
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.72);
+      border: 3px solid rgba(255,255,255,.8);
+      color: #6d5b82;
+      font-size: 13px;
+      font-weight: 900;
+      box-shadow: 0 10px 20px rgba(45, 32, 94, .12);
+      animation: pillFloat 2.4s ease-in-out infinite;
+    }
+
+    .dream-pill:nth-child(2) { animation-delay: .3s; }
+    .dream-pill:nth-child(3) { animation-delay: .6s; }
+
+    @keyframes pillFloat {
+      50% { transform: translateY(-8px); }
+    }
+
+    .sleep-card {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(560px, calc(100vw - 28px));
+      transform: translate(-50%, -50%) scale(.82);
+      padding: 30px 24px;
+      border-radius: 34px;
+      background: rgba(255,255,255,.9);
+      border: 7px solid rgba(255,255,255,.78);
+      text-align: center;
+      z-index: 40;
+      box-shadow: 0 28px 70px rgba(45, 32, 94, .28);
+      opacity: 0;
+      pointer-events: none;
+      transition: .35s ease;
+    }
+
+    .sleep-card.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .sleep-icon {
+      width: 130px;
+      height: 130px;
+      margin: 0 auto 12px;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 150 150' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='75' cy='78' r='48' fill='%23fff' stroke='%23f0e8ff' stroke-width='5'/%3E%3Ccircle cx='52' cy='72' r='6' fill='%236b5a77'/%3E%3Ccircle cx='98' cy='72' r='6' fill='%236b5a77'/%3E%3Cpath d='M60 92 Q75 105 90 92' stroke='%236b5a77' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M35 50 q-18 -22 8 -31 q18 10 3 32' fill='%236b5a77'/%3E%3Cpath d='M115 50 q18 -22 -8 -31 q-18 10 -3 32' fill='%236b5a77'/%3E%3Ctext x='104' y='36' font-size='28' fill='%23a78bfa' font-family='Arial'%3EZ</text%3E%3Ctext x='124' y='22' font-size='18' fill='%23a78bfa' font-family='Arial'%3EZ</text%3E%3C/svg%3E");
+      background-size: contain;
+      animation: sleepyFloat 2s ease-in-out infinite;
+    }
+
+    @keyframes sleepyFloat { 50% { transform: translateY(-10px) rotate(3deg); } }
+
+    .sleep-card h2 {
+      color: #ff7cbd;
+      font-size: clamp(26px, 5vw, 38px);
+      margin-bottom: 8px;
+    }
+
+    .sleep-card p {
+      font-size: 18px;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+
+    .progress-wrap {
+      position: absolute;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      width: min(680px, calc(100vw - 32px));
+      z-index: 22;
+      padding: 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.55);
+      border: 4px solid rgba(255,255,255,.7);
+      box-shadow: 0 14px 28px rgba(45, 32, 94, .12);
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 18px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff8fc7, #fff36d, #9df4ff);
+      transition: width .35s ease;
+    }
+
+    .tip {
+      position: absolute;
+      left: 50%;
+      top: 138px;
+      transform: translateX(-50%);
+      z-index: 19;
+      width: min(540px, calc(100vw - 28px));
+      padding: 12px 16px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.68);
+      color: #695a83;
+      text-align: center;
+      font-weight: 800;
+      border: 4px solid rgba(255,255,255,.7);
+      box-shadow: 0 12px 28px rgba(45, 32, 94, .12);
+    }
+
+    .paused .sheep { animation-play-state: paused; }
+
+    @media (max-width: 860px) {
+      .sleepy-level { top: 270px; font-size: 13px; }
+      .dream-note { display: none; }
+      .hud {
+        grid-template-columns: 1fr;
+        top: 12px;
+        gap: 8px;
+      }
+      .title, .counter, .controls { text-align: center; justify-content: center; }
+      .panel { padding: 10px 12px; border-radius: 22px; }
+      .title p { font-size: 13px; }
+      .controls { display: flex; }
+      .tip { top: 225px; font-size: 13px; border-radius: 20px; }
+      .fence { width: min(310px, 70vw); bottom: 22vh; }
+      .sheep { width: 125px; height: 98px; }
+    }
+
+    @media (max-width: 480px) {
+      .cute-btn { font-size: 13px; padding: 10px 13px; }
+      .number { font-size: 48px; }
+      .tip { top: 216px; }
+      .sleepy-level { top: 278px; font-size: 12px; }
+      .moon { top: 290px; right: 20px; width: 72px; }
+      .fence { width: 260px; height: 110px; bottom: 24vh; }
+      .post { height: 110px; width: 28px; }
+      .rail { height: 18px; }
+      .rail.top { top: 36px; }
+      .rail.bottom { top: 72px; }
+      .sheep { animation-duration: 2.55s; }
+      @keyframes jumpSheep {
+        0% { left: -150px; bottom: 24vh; transform: rotate(-2deg) scale(.78); }
+        30% { left: 16vw; bottom: 24vh; transform: rotate(2deg) scale(.86); }
+        52% { left: 41vw; bottom: 48vh; transform: rotate(-7deg) scale(.9); }
+        72% { left: 58vw; bottom: 25vh; transform: rotate(5deg) scale(.86); }
+        100% { left: calc(100vw + 150px); bottom: 24vh; transform: rotate(0) scale(.78); }
+      }
+      .sleep-card { padding: 22px 16px; }
+      .sleep-card p { font-size: 16px; }
+      .sleep-icon { width: 105px; height: 105px; }
+      .progress-wrap { bottom: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app" id="app">
+    <div class="night-overlay" id="nightOverlay"></div>
+    <div class="meteor-layer" id="meteorLayer"></div>
+    <div class="stars"></div>
+    <div class="moon"></div>
+    <div class="cloud one"></div>
+    <div class="cloud two"></div>
+    <div class="cloud three"></div>
+
+    <section class="hud">
+      <div class="panel title">
+        <h1>Đếm cừu ngủ ngon 🐑</h1>
+        <p>Cừu nhảy qua hàng rào, bạn chỉ cần thả lỏng và đếm thôi.</p>
+      </div>
+
+      <div class="panel counter">
+        <div class="number" id="count">0</div>
+        <span id="goalText">mục tiêu: 20 chú cừu</span>
+      </div>
+
+      <div class="panel controls">
+        <button class="cute-btn" id="startBtn">Bắt đầu</button>
+        <button class="cute-btn secondary" id="soundBtn">🔊 Âm thanh</button>
+        <button class="cute-btn sleepy" id="resetBtn">Reset</button>
+      </div>
+    </section>
+
+    <div class="tip" id="tip">Nhấn “Bắt đầu” để gọi những chú cừu bông đáng yêu.</div>
+    <div class="sleepy-level" id="sleepyLevel">🌙 Mức buồn ngủ: 0%</div>
+
+    <div class="dream-note">
+      <div class="dream-pill">✨ click vào cừu để thả tim</div>
+      <div class="dream-pill">🌙 âm thanh nhẹ nhàng</div>
+      <div class="dream-pill">🐑 càng đếm càng chill</div>
+    </div>
+
+    <section class="world" id="world">
+      <div class="flowers"></div>
+      <div class="fence">
+        <div class="post left"></div>
+        <div class="post mid"></div>
+        <div class="post right"></div>
+        <div class="rail top"></div>
+        <div class="rail bottom"></div>
+      </div>
+      <div class="ground"></div>
+    </section>
+
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <section class="sleep-card" id="sleepCard">
+      <div class="sleep-icon"></div>
+      <h2>Ngủ ngon nha 🌙</h2>
+      <p id="sleepText">Bạn đã đếm đủ cừu rồi. Chúc bạn có một giấc mơ thật mềm và ngọt.</p>
+      <button class="cute-btn" id="againBtn">Đếm lại lần nữa 🐑</button>
+    </section>
+  </main>
+
+  <script>
+    const app = document.getElementById('app');
+    const world = document.getElementById('world');
+    const nightOverlay = document.getElementById('nightOverlay');
+    const meteorLayer = document.getElementById('meteorLayer');
+    const sleepyLevel = document.getElementById('sleepyLevel');
+    const countEl = document.getElementById('count');
+    const startBtn = document.getElementById('startBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const soundBtn = document.getElementById('soundBtn');
+    const againBtn = document.getElementById('againBtn');
+    const sleepCard = document.getElementById('sleepCard');
+    const sleepText = document.getElementById('sleepText');
+    const progressBar = document.getElementById('progressBar');
+    const tip = document.getElementById('tip');
+    const goalText = document.getElementById('goalText');
+
+    let count = 0;
+    let goal = 20;
+    let running = false;
+    let soundOn = true;
+    let timer = null;
+    let meteorTimer = null;
+    let audioCtx = null;
+
+    // Đổi link này thành file .mp3 bạn tải về từ soundboard nhé.
+    // Ví dụ: ./baby-sheep-bah.mp3
+    const sheepSound = new Audio('./sheepsound.mp3');
+    sheepSound.volume = 0.55;
+
+    const sheepGifs = [
+      './sheep.png'
+    ];
+
+    const sheepFallbacks = ['🐑', '☁️🐑', '🐏'];
+
+    const sheepNames = ['Bông Bông', 'Mây Mềm', 'Kẹo Sữa', 'Ngủ Ngon', 'Tròn Trĩnh'];
+
+    const tips = [
+      'Hít vào thật chậm… rồi nhìn chú cừu bay qua hàng rào.',
+      'Mỗi chú cừu là một đám mây nhỏ đưa bạn gần giấc ngủ hơn.',
+      'Bạn có thể bật/tắt âm thanh bất kỳ lúc nào nha.',
+      'Click vào cừu để thả tim và nghe tiếng dễ thương hơn.',
+      'Đếm nhẹ thôi, đừng cố quá. Cứ để cừu lo phần còn lại.'
+    ];
+
+    function makeSheep() {
+      if (!running) return;
+
+      const sheep = document.createElement('div');
+      sheep.className = 'sheep';
+      const sheepGif = sheepGifs[Math.floor(Math.random() * sheepGifs.length)];
+      const fallback = sheepFallbacks[Math.floor(Math.random() * sheepFallbacks.length)];
+      const sheepName = sheepNames[Math.floor(Math.random() * sheepNames.length)];
+      sheep.innerHTML = `
+        <div class="sheep-name">${sheepName}</div>
+        <div class="sheep-art">
+          <img src="${sheepGif}" alt="cute sheep" onerror="this.outerHTML='<div class=&quot;sheep-fallback&quot;>${fallback}</div>'" />
+        </div>
+      `;
+
+      sheep.addEventListener('click', (event) => {
+        showHeart(event.clientX, event.clientY);
+        playBaaSound();
+        tip.textContent = `${sheepName} vừa nhận được một trái tim nè 💖`;
+      });
+
+      const hueRotate = Math.floor(Math.random() * 18) - 9;
+      sheep.style.filter = `hue-rotate(${hueRotate}deg)`;
+      world.appendChild(sheep);
+
+      setTimeout(() => {
+        if (!running) return;
+        count += 1;
+        countEl.textContent = count;
+        progressBar.style.width = Math.min((count / goal) * 100, 100) + '%';
+        updateAtmosphere();
+        showBubble(count);
+        playJumpSound();
+        setTimeout(playBaaSound, 180);
+
+        if (count % 5 === 0) {
+          tip.textContent = tips[(count / 5) % tips.length | 0];
+        }
+
+        if (count >= goal) {
+          finishCounting();
+        }
+      }, 1450);
+
+      setTimeout(() => sheep.remove(), 3100);
+    }
+
+    function showHeart(x, y) {
+      const heart = document.createElement('div');
+      heart.className = 'pop-heart';
+      heart.textContent = ['💖','✨','🌙','💤','⭐'][Math.floor(Math.random() * 5)];
+      heart.style.left = x + 'px';
+      heart.style.top = y + 'px';
+      app.appendChild(heart);
+      setTimeout(() => heart.remove(), 1000);
+    }
+
+    function showBubble(num) {
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.textContent = `+${num} 🐑`;
+      bubble.style.left = `calc(50% + ${Math.random() * 80 - 40}px)`;
+      bubble.style.top = `calc(43% + ${Math.random() * 30 - 15}px)`;
+      app.appendChild(bubble);
+      setTimeout(() => bubble.remove(), 1300);
+    }
+
+    function updateAtmosphere() {
+      const progress = Math.min(count / goal, 1);
+      nightOverlay.style.opacity = progress * 0.82;
+      sleepyLevel.textContent = `🌙 Mức buồn ngủ: ${Math.round(progress * 100)}%`;
+
+      if (progress >= 0.35 && !meteorTimer) {
+        tip.textContent = 'Trời tối hơn rồi… sao băng bắt đầu rơi nhẹ ✨';
+        meteorTimer = setInterval(makeMeteor, progress > 0.7 ? 650 : 1100);
+      }
+
+      if (progress >= 0.65) {
+        document.body.style.background = 'linear-gradient(180deg, #071231 0%, #1f2b6c 48%, #8b78c9 100%)';
+      } else if (progress >= 0.35) {
+        document.body.style.background = 'linear-gradient(180deg, #121d55 0%, #5659ad 55%, #d7a4df 100%)';
+      }
+    }
+
+    function makeMeteor() {
+      const meteor = document.createElement('div');
+      meteor.className = 'meteor';
+      meteor.style.left = 45 + Math.random() * 65 + 'vw';
+      meteor.style.top = Math.random() * 36 + 'vh';
+      meteor.style.animationDuration = 1 + Math.random() * .7 + 's';
+      meteor.style.transform = `rotate(${-22 - Math.random() * 16}deg) scale(${0.65 + Math.random() * 0.65})`;
+      meteorLayer.appendChild(meteor);
+      setTimeout(() => meteor.remove(), 1900);
+    }
+
+    function meteorBurst() {
+      for (let i = 0; i < 9; i++) setTimeout(makeMeteor, i * 120);
+    }
+
+    function scheduleSheep() {
+      clearInterval(timer);
+      timer = setInterval(() => {
+        makeSheep();
+      }, Math.max(1150, 1900 - count * 18));
+      makeSheep();
+    }
+
+    function startCounting() {
+      unlockAudio();
+      if (running) {
+        running = false;
+        startBtn.textContent = 'Tiếp tục';
+        tip.textContent = 'Đã tạm dừng. Nhấn “Tiếp tục” khi bạn muốn đếm tiếp nha.';
+        clearInterval(timer);
+        return;
+      }
+      running = true;
+      startBtn.textContent = 'Tạm dừng';
+      sleepCard.classList.remove('show');
+      tip.textContent = 'Cừu đang tới rồi… chuẩn bị đếm nha 🐑';
+      scheduleSheep();
+    }
+
+    function resetGame() {
+      running = false;
+      clearInterval(timer);
+      clearInterval(meteorTimer);
+      meteorTimer = null;
+      count = 0;
+      countEl.textContent = count;
+      progressBar.style.width = '0%';
+      nightOverlay.style.opacity = 0;
+      sleepyLevel.textContent = '🌙 Mức buồn ngủ: 0%';
+      document.body.style.background = 'linear-gradient(180deg, #1f2b6c 0%, #7d75c8 55%, #ffd3e8 100%)';
+      meteorLayer.innerHTML = '';
+      startBtn.textContent = 'Bắt đầu';
+      tip.textContent = 'Nhấn “Bắt đầu” để gọi những chú cừu bông đáng yêu.';
+      sleepCard.classList.remove('show');
+      document.querySelectorAll('.sheep, .bubble').forEach(el => el.remove());
+    }
+
+    function finishCounting() {
+      running = false;
+      clearInterval(timer);
+      startBtn.textContent = 'Bắt đầu';
+      tip.textContent = 'Đếm đủ rồi. Bầu trời chuyển sang chế độ ngủ ngon 🌙';
+      sleepText.textContent = 'Bạn đã đếm ' + count + ' chú cừu rồi. Chúc bạn có một giấc mơ thật mềm và ngọt.';
+      sleepCard.classList.add('show');
+      playSleepSound();
+      meteorBurst();
+      clearInterval(meteorTimer);
+      meteorTimer = setInterval(makeMeteor, 520);
+    }
+
+    function unlockAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playTone(freq, duration, type = 'sine', gainValue = .045) {
+      if (!soundOn || !audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0, audioCtx.currentTime);
+      gain.gain.linearRampToValueAtTime(gainValue, audioCtx.currentTime + .02);
+      gain.gain.exponentialRampToValueAtTime(.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playJumpSound() {
+      playTone(420, .08, 'square', .03);
+      setTimeout(() => playTone(520, .08, 'square', .025), 60);
+      setTimeout(() => playTone(380, .12, 'triangle', .02), 120);
+    }
+
+    function playBaaSound() {
+      if (!soundOn) return;
+
+      try {
+        sheepSound.currentTime = 0;
+        sheepSound.play();
+      } catch (err) {
+        console.log('Không phát được âm thanh cừu:', err);
+      }
+    }
+
+    function playSleepSound() {
+      playTone(392, .35, 'sine', .035);
+      setTimeout(() => playTone(330, .45, 'sine', .03), 260);
+      setTimeout(() => playTone(262, .65, 'sine', .025), 580);
+    }
+
+    startBtn.addEventListener('click', startCounting);
+    resetBtn.addEventListener('click', resetGame);
+    againBtn.addEventListener('click', resetGame);
+    soundBtn.addEventListener('click', () => {
+      unlockAudio();
+      soundOn = !soundOn;
+      soundBtn.textContent = soundOn ? '🔊 Âm thanh' : '🔇 Im lặng';
+      tip.textContent = soundOn ? 'Âm thanh đã bật. Mỗi chú cừu sẽ có tiếng nhảy nhẹ.' : 'Đã tắt âm thanh. Bầu trời yên tĩnh hơn rồi.';
+    });
+
+    goalText.textContent = `mục tiêu: ${goal} chú cừu`;
+  </script>
+</body>
+</html>
